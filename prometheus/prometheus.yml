@@ -1,6 +1,11 @@
 global:
   scrape_interval: 15s
+  scrape_timeout: 10s
   evaluation_interval: 15s
+
+  external_labels:
+    environment: monitoring
+    project: prometheus-grafana-monitoring
 
 rule_files:
   - /etc/prometheus/alerts.yml
@@ -13,11 +18,19 @@ alerting:
 
 scrape_configs:
   - job_name: prometheus
+    metrics_path: /metrics
+    scrape_interval: 15s
     static_configs:
       - targets:
           - prometheus:9090
+        labels:
+          service: prometheus
 
   - job_name: node-exporter
+    metrics_path: /metrics
+    scrape_interval: 15s
     static_configs:
       - targets:
           - node-exporter:9100
+        labels:
+          service: node-exporter
