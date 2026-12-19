@@ -30,11 +30,45 @@ groups:
           description: "Memory usage on {{ $labels.instance }} has exceeded 85% for 5 minutes."
 
       - alert: HighDiskUsage
-        expr: 100 * (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"})) > 85
+        expr: 100 * (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay",mountpoint!=""} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay",mountpoint!=""})) > 85
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "High disk usage detected"
-          description: "Disk usage on {{ $labels.instance }} has exceeded 85% for 5 minutes."
+          description: "Disk usage on {{ $labels.instance }} at {{ $labels.mountpoint }} has exceeded 85%."
 
+      - alert: LowDiskSpace
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay",mountpoint!=""} < 10737418240
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space"
+          description: "Less than 10 GiB of available disk space on {{ $labels.instance }} at {{ $labels.mountpoint }}."
+
+      - alert: HighDiskIOUtilization
+        expr: rate(node_disk_io_time_seconds_total[5m]) * 100 > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk I/O utilization"
+          description: "Disk {{ $labels.device }} on {{ $labels.instance }} has exceeded 90% I/O busy time."
+
+      - alert: HostRebootDetected
+        expr: changes(node_boot_time_seconds[10m]) > 0
+        labels:
+          severity: info
+        annotations:
+          summary: "Host reboot detected"
+          description: "A change in boot time was detected on {{ $labels.instance }}."
+
+      - alert: PrometheusTargetDown
+        expr: up{job="prometheus"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus scrape target unavailable"
+          description: "Prometheus target {{ $labels.instance }} has been unreachable for more than 2 minutes."
