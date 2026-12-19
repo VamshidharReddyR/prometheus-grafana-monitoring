@@ -1,0 +1,28 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Grafana local data
+grafana/data/
+
+# Prometheus local data
+prometheus/data/
+
+# Alertmanager local data
+alertmanager/data/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
